@@ -93,13 +93,21 @@ Full definitions, decision rules, and edge cases: [planning.md §2–3](planning
 ## 4. Fine-tuning approach
 
 - **Base model:** `distilbert-base-uncased` (HuggingFace), a distilled BERT — small
-  and fast to fine-tune on ~200 examples on a free T4 GPU.
-- **Setup:** HuggingFace `Trainer`; 70/15/15 train/val/test split; max sequence
-  length _128_; 3 classes.
-- **Key hyperparameter decision:** _(fill)_ — e.g., "kept the default 3 epochs at
-  lr 2e-5, batch size 16; validation loss was still decreasing at epoch 3 and
-  4 epochs gave no macro-F1 gain on the validation set, so more epochs only risked
-  overfitting a 200-example set." See [docs/colab_snippets.md](docs/colab_snippets.md).
+  and fast to fine-tune on a ~100-example set on a free T4 GPU.
+- **Setup:** HuggingFace `Trainer`; stratified 70/15/15 split (`random_state=42`);
+  max sequence length 256; 3 classes. Actual config: **3 epochs, lr 2e-5, train
+  batch 16, eval batch 32, weight_decay 0.01, 50 warmup steps**, evaluating each
+  epoch and keeping the best-by-accuracy checkpoint (`load_best_model_at_end=True`).
+- **Key hyperparameter decisions:**
+  - **`load_best_model_at_end` + eval-per-epoch instead of blindly taking epoch 3.**
+    On a ~78-example training set, later epochs risk overfitting, so rather than trust
+    a fixed epoch count I let it evaluate on validation every epoch and restore the
+    best checkpoint — the small-data-safe choice.
+  - **`weight_decay=0.01` + 50 warmup steps** to regularize and stabilize the early
+    updates, again because tiny datasets are easy to overfit and sensitive to the
+    first few large gradient steps.
+  - Kept **lr 2e-5** (standard for BERT-family fine-tuning) to avoid destructive
+    updates to the pretrained weights.
 
 ---
 
