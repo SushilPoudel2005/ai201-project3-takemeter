@@ -67,7 +67,17 @@ Has emotional framing (reaction) but also a tactical observation (analysis).
 ### General tie-breaker order
 When genuinely torn, ask *"what is the comment mostly doing?"* and prefer the label describing its **dominant function**: evidence/reasoning → analysis; asserted judgment → hot_take; expressed feeling → reaction.
 
-*(This section will be extended in Milestone 3 with ≥3 real examples that gave me pause and what I decided.)*
+### 3 real hard cases from annotation (Milestone 3)
+Real comments collected from r/nba that gave me genuine pause:
+
+1. **"Most players of the caliber like Monta Ellis were all like Mr. Basketball or Parade All-Americans in high school, so it's pretty easy to get an inflated ego I'd imagine."**
+   → `analysis` vs `hot_take`. It offers an *explanatory argument* (HS-star background → inflated ego), which leans analysis, but the "I'd imagine" makes it speculation, not verifiable evidence. **Decided `analysis`** because the reasoning does real work and survives if you strip the hedge — but flagged as borderline.
+
+2. **"This gets spammed all the time but just isn't true. The clips of players saying ridiculous things get the most traction, it's just selection bias."**
+   → `analysis` vs `hot_take`. Starts like a bald contrarian claim ("just isn't true" = hot_take), but it's backed by an actual *mechanism* (selection bias). **Decided `analysis`** — the mechanism is the load-bearing part, matching Edge case A (evidence does argumentative work).
+
+3. **"Today I learned Steph Curry lives rent free in Monta's head and he dwells on what could've been. But copes by saying he made money."**
+   → `reaction` vs `hot_take`. It asserts a claim about Monta's psychology (hot_take-ish) but is dominated by meme framing ("rent free," "copes"). **Decided `reaction`** per Edge case B tiebreaker — its dominant function is emoting/mocking in the moment, not defending a position.
 
 ---
 
