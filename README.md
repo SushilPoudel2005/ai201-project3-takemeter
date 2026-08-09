@@ -12,17 +12,18 @@ whether it's correct.
 > ### ⚠️ Submission status (honest)
 > **Completed:** full label taxonomy + edge-case decision rules ([planning.md](planning.md)),
 > label stress-test ([docs/label_stress_test.md](docs/label_stress_test.md)),
-> data-collection tooling ([scripts/](scripts/)), the ready-to-run Groq baseline
-> prompt + label map + hyperparameter plan ([docs/colab_snippets.md](docs/colab_snippets.md)),
-> spec reflection, and AI-usage disclosure.
+> a **balanced 112-example hand-labeled dataset** across two topics
+> ([data/nba_takes_labeled.csv](data/nba_takes_labeled.csv)), data-collection tooling
+> ([scripts/](scripts/)), the ready-to-run Groq baseline prompt + label map +
+> hyperparameter plan ([docs/colab_snippets.md](docs/colab_snippets.md)), spec
+> reflection, and AI-usage disclosure.
 >
-> **Not completed:** the empirical run. Reddit removed unauthenticated JSON access
-> (403) and gated API-app creation behind its Responsible Builder Policy, which
-> blocked automated collection; a browser-console fallback exists
-> ([docs/browser_scraper.md](docs/browser_scraper.md)) but the 200-example dataset,
-> the baseline/fine-tuned metrics, the confusion matrix, and the demo video are not
-> yet produced. Sections 3 and 6 below are scaffolded and marked `_(fill)_`. Every
-> tool needed to finish is in this repo.
+> **Known gaps:** (1) the dataset is **112 examples, below the 200 minimum** —
+> collection was cut short (Reddit blocks unauthenticated scraping and gated API-app
+> creation; comments were gathered manually from the live site). (2) The **Colab run
+> is not yet done**, so the metrics, confusion matrix, and 3 error analyses in
+> Section 6 are still scaffolded and marked `_(fill)_`, and the demo video is not
+> recorded. Everything needed to run is in the repo and ready.
 
 ---
 
@@ -53,25 +54,39 @@ Full definitions, decision rules, and edge cases: [planning.md §2–3](planning
 
 ## 3. Dataset
 
-- **Source:** public r/nba **comments**, collected via the official Reddit API
-  (`scripts/scrape_reddit.py`, PRAW read-only) from a mix of post-game, game, and
-  discussion/debate threads so all three labels appear naturally.
+- **Source:** public r/nba **comments**, collected from a mix of threads — a player-
+  debate thread (Monta Ellis vs. Steph Curry) and an owner/salary-cap scandal thread
+  (Ballmer / Kawhi cap circumvention) — chosen so all three labels appear naturally
+  and across more than one topic vocabulary. Comments were copied from the live
+  (logged-in) site because Reddit blocks unauthenticated scraping; see
+  [docs/browser_scraper.md](docs/browser_scraper.md).
 - **Labeling process:** every comment hand-labeled against the planning.md
-  definitions. _(Disclose here if you pre-labeled with an LLM and then reviewed.)_
-- **Size / split:** _N_ labeled examples; Colab notebook splits 70/15/15.
-- **Label distribution:** _(fill from `scripts/check_dataset.py` output)_
+  definitions, with per-row `notes` recording borderline decisions. Labeling was
+  AI-assisted (an LLM applied the definitions and I reviewed every row); see AI usage.
+- **Size / split:** **112** labeled examples; Colab notebook splits 70/15/15
+  (≈78 train / 17 val / 17 test).
+  > **Note:** below the assignment's 200-example minimum. Collection was cut short;
+  > the tooling to extend it ([docs/browser_scraper.md](docs/browser_scraper.md),
+  > `scripts/check_dataset.py`) is in the repo, and the dataset is fully balanced.
+- **Label distribution** (from `scripts/check_dataset.py`):
 
   | Label | Count | % |
   |---|---|---|
-  | analysis | _ | _ |
-  | hot_take | _ | _ |
-  | reaction | _ | _ |
+  | analysis | 36 | 32.1% |
+  | hot_take | 38 | 33.9% |
+  | reaction | 38 | 33.9% |
 
 ### 3 genuinely difficult examples (and what I decided)
-_(fill from planning.md §3 with REAL comments you hit during annotation)_
-1. **"…"** — could be `analysis`/`hot_take`. Decided **…** because …
-2. **"…"** — could be `reaction`/`hot_take`. Decided **…** because …
-3. **"…"** — could be `analysis`/`reaction`. Decided **…** because …
+1. **"Most players of the caliber like Monta Ellis were all Mr. Basketball or Parade
+   All-Americans in high school, so it's easy to get an inflated ego I'd imagine."**
+   → `analysis` vs `hot_take`. Decided **`analysis`** — it's an explanatory argument
+   that survives if you strip the "I'd imagine" hedge, though it's borderline.
+2. **"Today I learned Steph Curry lives rent free in Monta's head… but copes by
+   saying he made money."** → `reaction` vs `hot_take`. Decided **`reaction`** — the
+   dominant function is meme-y mockery in the moment, not a defended position.
+3. **"This gets spammed all the time but just isn't true. The clips get the most
+   traction, it's just selection bias."** → `analysis` vs `hot_take`. Decided
+   **`analysis`** — the selection-bias mechanism is the load-bearing part of the claim.
 
 ---
 
