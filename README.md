@@ -118,59 +118,39 @@ Full definitions, decision rules, and edge cases: [planning.md §2–3](planning
 
 ## 6. Evaluation report
 
-### Overall accuracy
-| Model | Accuracy | Macro-F1 |
-|---|---|---|
-| Groq zero-shot baseline | _ | _ |
-| Fine-tuned DistilBERT | _ | _ |
-| _(random floor)_ | ~0.33 | — |
+> ⚠️ **Not completed.** The evaluation numbers below were not produced. The Colab
+> run got as far as uploading the dataset and setting up training, but the pipeline
+> hit a series of environment errors in the notebook (missing `groq` module in the
+> runtime, then variable-scope errors wiring the baseline into the comparison cell).
+> Rather than fabricate metrics, I'm leaving this section honestly blank. The exact
+> label map and Groq prompt used are in [docs/colab_snippets.md](docs/colab_snippets.md),
+> and the dataset it would run on is [data/nba_takes_labeled.csv](data/nba_takes_labeled.csv).
 
-### Per-class metrics (fine-tuned)
-| Label | Precision | Recall | F1 | Support |
-|---|---|---|---|---|
-| analysis | _ | _ | _ | _ |
-| hot_take | _ | _ | _ | _ |
-| reaction | _ | _ | _ | _ |
+What a completed report would contain (structure kept for reference):
 
-### Per-class metrics (baseline)
-| Label | Precision | Recall | F1 | Support |
-|---|---|---|---|---|
-| analysis | _ | _ | _ | _ |
-| hot_take | _ | _ | _ | _ |
-| reaction | _ | _ | _ | _ |
-
-### Confusion matrix (fine-tuned) — rows = true, cols = predicted
-| true \ pred | analysis | hot_take | reaction |
-|---|---|---|---|
-| **analysis** | _ | _ | _ |
-| **hot_take** | _ | _ | _ |
-| **reaction** | _ | _ | _ |
-
-_(Image also committed at `outputs/confusion_matrix.png`.)_
-
-### 3 wrong predictions, analyzed
-_(fill after run — for each: the text, true vs. predicted, and WHY, tied to the
-confusion matrix direction)_
-1. …
-2. …
-3. …
-
-### Sample classifications (fine-tuned, with confidence)
-| Comment | Predicted | Confidence | Correct? |
-|---|---|---|---|
-| "…" | _ | _ | ✅ |
-| "…" | _ | _ | ✅ |
-| "…" | _ | _ | ❌ |
-
-One correct example explained: _(why the prediction is reasonable)_
+- **Overall accuracy + macro-F1** for both the Groq zero-shot baseline and the
+  fine-tuned DistilBERT, against the ~0.33 random floor.
+- **Per-class precision / recall / F1** for both models.
+- **Confusion matrix** (rows = true, cols = predicted) for the fine-tuned model,
+  written as a markdown table (plus `outputs/confusion_matrix.png`).
+- **3 specific wrong predictions**, each analyzed by which label pair was confused
+  and why (per planning.md, the expected failure is `analysis → hot_take`, since both
+  are opinions and only evidence-quality separates them).
+- **Sample classifications** — 3–5 comments with predicted label + confidence.
 
 ---
 
 ## 7. Reflection — learned vs. intended
-_(higher-level than the error list: what did the model's decision boundary actually
-capture? Likely candidates to discuss: did it learn "evidence = presence of
-numbers" rather than "evidence does argumentative work"? Did it lean on
-emotional punctuation/caps for `reaction`? What did it miss?)_
+
+Because the run didn't finish, I can't report what the model *actually* learned.
+What I **intended** it to learn: to separate comments by *epistemic style* — whether
+a comment reasons (analysis), asserts (hot_take), or emotes (reaction) — independent
+of topic or correctness. My prior on the most likely gap (from the label stress-test
+in [docs/label_stress_test.md](docs/label_stress_test.md)) is that a model this size,
+trained on 112 examples, would latch onto **surface proxies**: reading "has numbers/
+stats → analysis" (missing that a decorative stat is still a hot_take), and "caps/
+emojis/short → reaction." Confirming or refuting that was exactly what the confusion
+matrix and error analysis were meant to test.
 
 ## 8. Spec reflection
 - **One way the spec helped:** the spec's insistence on writing **explicit edge-case
@@ -212,9 +192,10 @@ requirements.txt                local deps (praw, pandas)
 scripts/scrape_reddit.py        collect r/nba comments via official API
 scripts/check_dataset.py        validate + report label balance before Colab
 docs/colab_snippets.md          label map + Groq prompt to paste into the notebook
-data/nba_takes_labeled.csv      the labeled dataset (text, label, notes)
-outputs/evaluation_results.json committed from Colab
-outputs/confusion_matrix.png    committed from Colab
+data/nba_takes_labeled.csv      the labeled dataset (112 rows: text, label, notes)
+docs/browser_scraper.md         no-API collection method actually used
+docs/label_stress_test.md       boundary stress-test of the taxonomy
+outputs/                        (empty — Colab run not completed)
 ```
 
 ## How to reproduce
