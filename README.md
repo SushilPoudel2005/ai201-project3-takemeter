@@ -1,0 +1,213 @@
+# TakeMeter — Classifying r/nba Discourse by Epistemic Style
+
+A fine-tuned text classifier that sorts r/nba comments into **how** a take is
+made — `analysis` vs. `hot_take` vs. `reaction` — rather than what it's about or
+whether it's correct.
+
+> **Status:** _(fill in after Colab run)_ — fine-tuned `distilbert-base-uncased`,
+> compared against a Groq `llama-4-scout-17b-16e-instruct` zero-shot baseline.
+
+**Demo video:** _(link here — 3–5 min)_
+
+> ### ⚠️ Submission status (honest)
+> **Completed:** full label taxonomy + edge-case decision rules ([planning.md](planning.md)),
+> label stress-test ([docs/label_stress_test.md](docs/label_stress_test.md)),
+> data-collection tooling ([scripts/](scripts/)), the ready-to-run Groq baseline
+> prompt + label map + hyperparameter plan ([docs/colab_snippets.md](docs/colab_snippets.md)),
+> spec reflection, and AI-usage disclosure.
+>
+> **Not completed:** the empirical run. Reddit removed unauthenticated JSON access
+> (403) and gated API-app creation behind its Responsible Builder Policy, which
+> blocked automated collection; a browser-console fallback exists
+> ([docs/browser_scraper.md](docs/browser_scraper.md)) but the 200-example dataset,
+> the baseline/fine-tuned metrics, the confusion matrix, and the demo video are not
+> yet produced. Sections 3 and 6 below are scaffolded and marked `_(fill)_`. Every
+> tool needed to finish is in this repo.
+
+---
+
+## 1. Community & why
+
+**r/nba** — the largest general NBA discussion subreddit. NBA discourse varies
+sharply in *rigor*: in one thread you'll find a stat-backed tactical breakdown, a
+flat "LeBron is washed," and a raw "WHAT A SHOT." Those are differences in *how* an
+opinion is constructed, not what it's about — a real, learnable axis that regulars
+already police ("source?", "that's just a hot take"). It's also easy to collect
+200+ public comments. See [planning.md](planning.md) for the full rationale.
+
+---
+
+## 2. Label taxonomy
+
+Three mutually exclusive labels. Core question: *what is the comment mostly doing?*
+
+| Label | One-line definition | Example 1 | Example 2 |
+|---|---|---|---|
+| `analysis` | Structured argument backed by specific, verifiable evidence (stats, history, tactics). The reasoning is the point. | "Jokic averages 8.2 assists in the 4th quarter of games within 5 — that's why Denver's half-court offense doesn't collapse late." | "Boston switches 1–5, so a dominant post scorer hunts the mismatch and they can't double without opening a corner three." |
+| `hot_take` | Bold, confident opinion asserted with little/no evidence — declares a judgment instead of arguing it. | "Luka is a top 3 player right now, it's not even close." | "Book will never win anything as a number one option." |
+| `reaction` | Immediate emotional response to a moment — hype, disbelief, frustration. Little to no argument. | "NOOO not again, can't watch this team blow another 4th quarter lead 😭" | "WHAT A SHOT. I'm shaking. Best game I've ever seen live." |
+
+Full definitions, decision rules, and edge cases: [planning.md §2–3](planning.md).
+
+---
+
+## 3. Dataset
+
+- **Source:** public r/nba **comments**, collected via the official Reddit API
+  (`scripts/scrape_reddit.py`, PRAW read-only) from a mix of post-game, game, and
+  discussion/debate threads so all three labels appear naturally.
+- **Labeling process:** every comment hand-labeled against the planning.md
+  definitions. _(Disclose here if you pre-labeled with an LLM and then reviewed.)_
+- **Size / split:** _N_ labeled examples; Colab notebook splits 70/15/15.
+- **Label distribution:** _(fill from `scripts/check_dataset.py` output)_
+
+  | Label | Count | % |
+  |---|---|---|
+  | analysis | _ | _ |
+  | hot_take | _ | _ |
+  | reaction | _ | _ |
+
+### 3 genuinely difficult examples (and what I decided)
+_(fill from planning.md §3 with REAL comments you hit during annotation)_
+1. **"…"** — could be `analysis`/`hot_take`. Decided **…** because …
+2. **"…"** — could be `reaction`/`hot_take`. Decided **…** because …
+3. **"…"** — could be `analysis`/`reaction`. Decided **…** because …
+
+---
+
+## 4. Fine-tuning approach
+
+- **Base model:** `distilbert-base-uncased` (HuggingFace), a distilled BERT — small
+  and fast to fine-tune on ~200 examples on a free T4 GPU.
+- **Setup:** HuggingFace `Trainer`; 70/15/15 train/val/test split; max sequence
+  length _128_; 3 classes.
+- **Key hyperparameter decision:** _(fill)_ — e.g., "kept the default 3 epochs at
+  lr 2e-5, batch size 16; validation loss was still decreasing at epoch 3 and
+  4 epochs gave no macro-F1 gain on the validation set, so more epochs only risked
+  overfitting a 200-example set." See [docs/colab_snippets.md](docs/colab_snippets.md).
+
+---
+
+## 5. Baseline
+
+- **Model:** Groq `meta-llama/llama-4-scout-17b-16e-instruct`, **zero-shot** (no
+  task-specific training).
+- **Prompt:** the same label definitions from planning.md, `temperature=0`, output
+  constrained to a single label. Full prompt in
+  [docs/colab_snippets.md](docs/colab_snippets.md).
+- **How results were collected:** every **test-set** example classified by the LLM,
+  parsed to one of the three labels, scored against gold labels — the *same* test
+  set the fine-tuned model is evaluated on.
+
+---
+
+## 6. Evaluation report
+
+### Overall accuracy
+| Model | Accuracy | Macro-F1 |
+|---|---|---|
+| Groq zero-shot baseline | _ | _ |
+| Fine-tuned DistilBERT | _ | _ |
+| _(random floor)_ | ~0.33 | — |
+
+### Per-class metrics (fine-tuned)
+| Label | Precision | Recall | F1 | Support |
+|---|---|---|---|---|
+| analysis | _ | _ | _ | _ |
+| hot_take | _ | _ | _ | _ |
+| reaction | _ | _ | _ | _ |
+
+### Per-class metrics (baseline)
+| Label | Precision | Recall | F1 | Support |
+|---|---|---|---|---|
+| analysis | _ | _ | _ | _ |
+| hot_take | _ | _ | _ | _ |
+| reaction | _ | _ | _ | _ |
+
+### Confusion matrix (fine-tuned) — rows = true, cols = predicted
+| true \ pred | analysis | hot_take | reaction |
+|---|---|---|---|
+| **analysis** | _ | _ | _ |
+| **hot_take** | _ | _ | _ |
+| **reaction** | _ | _ | _ |
+
+_(Image also committed at `outputs/confusion_matrix.png`.)_
+
+### 3 wrong predictions, analyzed
+_(fill after run — for each: the text, true vs. predicted, and WHY, tied to the
+confusion matrix direction)_
+1. …
+2. …
+3. …
+
+### Sample classifications (fine-tuned, with confidence)
+| Comment | Predicted | Confidence | Correct? |
+|---|---|---|---|
+| "…" | _ | _ | ✅ |
+| "…" | _ | _ | ✅ |
+| "…" | _ | _ | ❌ |
+
+One correct example explained: _(why the prediction is reasonable)_
+
+---
+
+## 7. Reflection — learned vs. intended
+_(higher-level than the error list: what did the model's decision boundary actually
+capture? Likely candidates to discuss: did it learn "evidence = presence of
+numbers" rather than "evidence does argumentative work"? Did it lean on
+emotional punctuation/caps for `reaction`? What did it miss?)_
+
+## 8. Spec reflection
+- **One way the spec helped:** the spec's insistence on writing **explicit edge-case
+  decision rules before annotating** (planning.md §3) forced me to resolve the
+  `analysis` vs `hot_take` boundary up front — specifically the rule that a stat only
+  counts as analysis if it does *argumentative work*, not if it's decorative. That
+  single rule is what made the label stress-test come out clean on 9/10 probes.
+- **One way I diverged and why:** the plan assumed I'd scrape r/nba via Reddit's
+  public JSON endpoints. During setup those turned out to be hard-blocked (HTTP 403),
+  and Reddit's Responsible Builder Policy also gated API-app creation, so I couldn't
+  get credentials for the official API either. I diverged to a **browser-console
+  scraper** that reads comments from a normal logged-in session
+  ([docs/browser_scraper.md](docs/browser_scraper.md)) — same data, no API app.
+
+## 9. AI usage
+1. **Label stress-testing (before annotation).** I directed an AI tool (Claude) to
+   generate 10 comments deliberately sitting on the boundary between two labels and
+   to classify each with my decision rules. It produced
+   [docs/label_stress_test.md](docs/label_stress_test.md). I reviewed every verdict;
+   I *kept* the rules unchanged (they held on 9/10) but **added an explicit annotation
+   reminder** — judge a stat by its function, not its presence — after seeing that
+   probes #3 and #8 could tempt a "has-a-number → analysis" shortcut.
+2. **Project scaffolding & tooling.** I directed the AI to draft the collection
+   scripts, the Groq baseline prompt, and this README/planning structure. I overrode
+   its first approach when the unauthenticated scraper returned 403s: I had it verify
+   the block empirically, then replace the JSON scraper with the PRAW and
+   browser-console methods.
+3. **(Planned) failure analysis.** After the Colab run, I'll paste the model's wrong
+   predictions to an AI tool to surface systematic error patterns, then re-read the
+   raw examples to confirm each pattern before it enters Section 6. _(Not yet run.)_
+
+---
+
+## Repo layout
+```
+planning.md                     design doc (written before data collection)
+README.md                       this file
+requirements.txt                local deps (praw, pandas)
+scripts/scrape_reddit.py        collect r/nba comments via official API
+scripts/check_dataset.py        validate + report label balance before Colab
+docs/colab_snippets.md          label map + Groq prompt to paste into the notebook
+data/nba_takes_labeled.csv      the labeled dataset (text, label, notes)
+outputs/evaluation_results.json committed from Colab
+outputs/confusion_matrix.png    committed from Colab
+```
+
+## How to reproduce
+```bash
+pip install -r requirements.txt
+# set REDDIT_CLIENT_ID / REDDIT_CLIENT_SECRET (see scripts/scrape_reddit.py header)
+python scripts/scrape_reddit.py --target 300 --out data/nba_takes_raw.csv
+# hand-label -> data/nba_takes_labeled.csv, then:
+python scripts/check_dataset.py data/nba_takes_labeled.csv
+# upload the labeled CSV to the Colab notebook; run Sections 1-6 (see docs/colab_snippets.md)
+```

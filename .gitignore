@@ -1,0 +1,16 @@
+# Secrets — NEVER commit these
+.env
+*.key
+reddit_secret*
+
+# Raw scrape (unlabeled) — keep only the labeled CSV in the repo if you prefer
+data/nba_takes_raw.csv
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# OS
+.DS_Store

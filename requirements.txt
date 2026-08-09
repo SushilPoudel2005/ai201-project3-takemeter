@@ -1,0 +1,8 @@
+# Data collection (local machine)
+praw>=7.7
+
+# Labeling helpers / general
+pandas>=2.0
+
+# Note: fine-tuning (transformers, datasets, torch, scikit-learn) runs in the
+# Colab notebook, which already has those pre-installed. You do NOT need them locally.
